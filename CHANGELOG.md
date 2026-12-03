@@ -4,6 +4,24 @@ All notable changes to **CastDeck for OBS** are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.41] — 2026-12-03
+
+### Changed
+- **High-bitrate local output**: the `/out` WebRTC signal for OBS now uses up to
+  **60 Mbps** for PGM (40 Mbps for isolated sources, 320 kbps audio) in the
+  `ultra` profile.
+- Program composition now renders at **1920×1080** on the horizontal stage,
+  regardless of the streaming preset.
+- The `CastDeck` Browser Source is created with the compositor resolution
+  (1920×1080) and the preset fps, avoiding downscale/upscale inside OBS.
+
+### Fixed
+- Invalid `degradationPreference: 'quality'` replaced with
+  `maintain-resolution`, so Chrome no longer lowers the resolution under
+  "congestion" on localhost.
+- Quality parameters are re-applied for ~4 s after connect so the encoder
+  reaches the target bitrate quickly.
+
 ## [0.2.40] — 2026-12-03
 
 ### Added

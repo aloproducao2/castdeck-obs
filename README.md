@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.40.exe"><b>⬇ Download the installer</b></a>
+  <a href="https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.41.exe"><b>⬇ Download the installer</b></a>
   ·
   <a href="https://github.com/aloproducao2/castdeck-obs/releases/latest">GitHub Releases</a>
   ·
@@ -71,7 +71,7 @@ stage, the guests and the scene tools without switching windows.
 ## Installation
 
 1. Download the installer:
-   **[CastDeck-for-OBS-Setup-0.2.40.exe](https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.40.exe)**
+   **[CastDeck-for-OBS-Setup-0.2.41.exe](https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.41.exe)**
    (or grab it from [Releases](https://github.com/aloproducao2/castdeck-obs/releases/latest)).
 2. Run it and accept the UAC prompt.
 3. Open OBS through the **OBS Studio (CastDeck)** shortcut

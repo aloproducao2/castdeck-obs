@@ -60,7 +60,7 @@ Requirements: `obs-studio/libobs` headers next to the native folder (OBS
 The installer version is stored in `installer/CastCall.iss`:
 
 ```
-#define MyAppVersion "0.2.40"
+#define MyAppVersion "0.2.41"
 ```
 
 `build.mjs` increments the patch number on every build. Keep the root
@@ -97,8 +97,8 @@ const conn = new Client();
 conn.on('ready', async () => {
   const sftp = await new Promise((res, rej) => conn.sftp((e, s) => e ? rej(e) : res(s)));
   await new Promise((res, rej) => sftp.fastPut(
-    'obs-plugin/dist/CastDeck-for-OBS-Setup-0.2.40.exe',
-    '/var/www/cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.40.exe',
+    'obs-plugin/dist/CastDeck-for-OBS-Setup-0.2.41.exe',
+    '/var/www/cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.41.exe',
     e => e ? rej(e) : res()));
   conn.end();
 });
