@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.41.exe"><b>⬇ Download the installer</b></a>
+  <a href="https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.42.exe"><b>⬇ Download the installer</b></a>
   ·
   <a href="https://github.com/aloproducao2/castdeck-obs/releases/latest">GitHub Releases</a>
   ·
@@ -65,13 +65,14 @@ stage, the guests and the scene tools without switching windows.
 | **Camera & mic** | The installer creates OBS shortcuts with `--enable-media-stream`, so the dock can capture camera/mic. |
 | **Compact dock** | Menu rail stays visible at any width; top bar and bottom bar never clip. |
 | **Zero setup** | OBS WebSocket, dock, firewall rules, shortcuts and license are configured by the installer. |
+| **Auto-update** | Checks GitHub Releases and opens the installer when a new version is available (one click + UAC). |
 
 ---
 
 ## Installation
 
 1. Download the installer:
-   **[CastDeck-for-OBS-Setup-0.2.41.exe](https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.41.exe)**
+   **[CastDeck-for-OBS-Setup-0.2.42.exe](https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.42.exe)**
    (or grab it from [Releases](https://github.com/aloproducao2/castdeck-obs/releases/latest)).
 2. Run it and accept the UAC prompt.
 3. Open OBS through the **OBS Studio (CastDeck)** shortcut

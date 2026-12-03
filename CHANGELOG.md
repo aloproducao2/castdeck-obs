@@ -4,6 +4,20 @@ All notable changes to **CastDeck for OBS** are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.42] — 2026-12-03
+
+### Added
+- **Semi-automatic updater**: the studio checks GitHub Releases
+  (`GET /api/obs/update`), shows an **Update vX** button in the OBS dock,
+  downloads the installer and opens it elevated with `/CLOSEAPPLICATIONS`.
+- The installer writes `{app}\version.txt` for version detection.
+- `/obs-studio` opens the studio with `?obs=1`, enabling dock-only UI such as the
+  update button.
+
+### Changed
+- Includes the 0.2.41 quality work: 60 Mbps PGM, 1920×1080 composition and a
+  Browser Source created at the compositor resolution.
+
 ## [0.2.41] — 2026-12-03
 
 ### Changed
