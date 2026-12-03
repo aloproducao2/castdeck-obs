@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar na chamada — CastCall</title>
+<link rel="stylesheet" href="./app.css">
+<style>
+body{height:100dvh;display:flex;flex-direction:column;background:#080b12;overflow:hidden}
+.stage{position:relative;flex:1;min-height:0;background:#05070b;display:grid;place-items:center}
+#remote{width:100%;height:100%;object-fit:contain;background:#05070b}
+#local{position:absolute;right:14px;bottom:82px;width:min(28vw,190px);border:1px solid #3b465c;border-radius:12px;background:#111;transform:scaleX(-1)}
+.bar{display:flex;gap:10px;justify-content:center;padding:12px;background:#0c111a;border-top:1px solid #202838}
+.bar button{min-width:46px;height:46px;border-radius:50%;font-size:18px}
+.bar button.on{border-color:#3ddc97;color:#3ddc97}
+.bar button.off{background:#3a1c25;border-color:#6e2c3b;color:#ffb3bf}
+.status{position:absolute;left:14px;top:14px;background:rgba(8,11,18,.8);border:1px solid #293142;border-radius:9px;padding:7px 10px;font-size:12px;color:#cbd5e7}
+.wait{text-align:center;padding:24px}
+.wait h2{font-size:20px;margin:0 0 8px}
+.wait p{color:#95a0b5;margin:0 0 16px}
+.join{position:fixed;inset:0;background:radial-gradient(900px 520px at 50% -8%,rgba(124,92,255,.18),transparent 62%),radial-gradient(700px 420px at 100% 110%,rgba(61,220,151,.08),transparent 60%),#05070b;display:grid;place-items:center;padding:18px;z-index:5}
+.join .card{width:min(430px,100%);padding:30px 28px 24px;border-radius:22px;background:linear-gradient(180deg,#171d2b,#10141e);border:1px solid #303b55;box-shadow:0 26px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+.join-logo{display:flex;align-items:baseline;gap:2px;font-weight:800;letter-spacing:-.04em;font-size:17px;margin-bottom:22px}
+.join-logo b{color:#a995ff}.join-logo span{color:#eef2f8}
+.join-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;background:linear-gradient(145deg,rgba(124,92,255,.28),rgba(124,92,255,.08));border:1px solid rgba(154,132,255,.35);color:#c9bcff}
+.join-icon svg{width:23px;height:23px}
+.join h1{font-size:23px;line-height:1.15;letter-spacing:-.02em;margin:0 0 7px}
+.join-sub{color:#a8b3c8;font-size:13px;line-height:1.5;margin:0 0 22px}
+.join label{display:block;margin:0 0 8px;color:#c7d0e2;font-size:12px;font-weight:600;letter-spacing:.02em}
+.join input{height:48px;border-radius:12px;background:#0a0f18;border:1px solid #34415d;padding:0 14px;font-size:15px;transition:border-color .15s,box-shadow .15s}
+.join input::placeholder{color:#697690}
+.join input:focus{outline:none;border-color:#8b6dff;box-shadow:0 0 0 3px rgba(124,92,255,.18)}
+.join button.primary{width:100%;height:50px;margin-top:14px;border-radius:12px;font-weight:700;font-size:15px;letter-spacing:.01em;background:linear-gradient(180deg,#987dff,#7350f7);border-color:#a18bff;box-shadow:0 10px 24px rgba(104,71,245,.28)}
+.join button.primary:hover{filter:brightness(1.06)}
+.join button.primary:disabled{opacity:.55;cursor:wait;filter:none}
+.join #err{margin:11px 0 0;min-height:16px}
+.join-privacy{display:flex;align-items:center;justify-content:center;gap:6px;margin:16px 0 0;color:#748099;font-size:11px;text-align:center}
+.join-privacy svg{width:12px;height:12px;flex:0 0 auto}
+.hidden{display:none!important}
+@media(max-width:480px){.join{padding:12px}.join .card{padding:24px 19px 20px;border-radius:18px}.join h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <video id="remote" autoplay playsinline></video>
+  <video id="local" autoplay playsinline muted></video>
+  <div class="status" id="status">Conectando…</div>
+  <div class="wait hidden" id="wait"><h2>Aguardando o estúdio</h2><p>Você já está na sala. Quando o OBS abrir a chamada, sua câmera aparece no programa.</p></div>
+</div>
+<div class="bar">
+  <button id="mic" title="Microfone">🎙</button>
+  <button id="cam" title="Câmera">📷</button>
+  <button id="leave" title="Sair" class="off">✕</button>
+</div>
+<div class="join" id="join">
+  <div class="card">
+    <div class="join-logo"><span>Cast</span><b>Call</b></div>
+    <div class="join-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.9L15 14"/><rect x="3" y="6" width="12" height="12" rx="2.5"/></svg>
+    </div>
+    <h1>Entre na chamada</h1>
+    <p class="join-sub">Seu vídeo e áudio vão para o estúdio no OBS. Permita câmera e microfone quando o navegador pedir.</p>
+    <label for="name">Como quer ser chamado?</label>
+    <input id="name" maxlength="40" placeholder="Seu nome" autocomplete="name" autocapitalize="words">
+    <button class="primary" id="go">Entrar com câmera</button>
+    <p class="hint" id="err" style="color:#ff9aa6"></p>
+    <p class="join-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Conexão direta com o estúdio. Nada é gravado nesta tela.</p>
+  </div>
+</div>
+<script src="/hls.min.js"></script>
+<script type="module">
+import { Signaling, Peer, loadIce } from '/rtc.js';
+const $ = (s) => document.querySelector(s);
+const room = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
+const join = $('#join'), nameInput = $('#name'), err = $('#err'), remote = $('#remote'), local = $('#local'), status = $('#status');
+nameInput.value = localStorage.getItem('castcall.name') || '';
+let sig = null, peer = null, progPeer = null, hostId = '', localStream = null, joined = false, micOn = true, camOn = true, pgmReturn = false;
+const setStatus = (t) => (status.textContent = t);
+
+async function tryPgmReturn() {
+  try {
+    const cfg = await fetch('/api/public/return', { cache: 'no-store' }).then((r) => r.json());
+    if (cfg?.hls) {
+      const ok = await new Promise((resolve) => {
+        let settled = false;
+        const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+        try {
+          if (remote.canPlayType('application/vnd.apple.mpegurl')) {
+            remote.src = cfg.hls;
+            remote.play().then(() => done(true)).catch(() => done(false));
+          } else if (window.Hls && window.Hls.isSupported()) {
+            const hls = new window.Hls({ lowLatencyMode: true, backBufferLength: 10 });
+            hls.on(window.Hls.Events.MANIFEST_PARSED, () => { remote.play().then(() => done(true)).catch(() => done(false)); });
+            hls.on(window.Hls.Events.ERROR, (_e, data) => { if (data?.fatal) { try { hls.destroy(); } catch {} done(false); } });
+            hls.loadSource(cfg.hls);
+            hls.attachMedia(remote);
+            setTimeout(() => done(false), 6000);
+          } else done(false);
+        } catch { done(false); }
+      });
+      if (ok) { pgmReturn = true; setStatus('No ar — PGM do OBS'); $('#wait').classList.add('hidden'); return; }
+    }
+    if (!cfg?.whep) return;
+    const pc = new RTCPeerConnection({ iceServers: await loadIce() });
+    pc.addTransceiver('video', { direction: 'recvonly' });
+    pc.addTransceiver('audio', { direction: 'recvonly' });
+    pc.ontrack = (e) => {
+      if (!remote.srcObject) remote.srcObject = new MediaStream();
+      try { remote.srcObject.addTrack(e.track); } catch {}
+      remote.play().catch(() => {});
+      pgmReturn = true;
+      setStatus('No ar — PGM do OBS');
+      $('#wait').classList.add('hidden');
+    };
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    const r = await fetch(cfg.whep, { method: 'POST', headers: { 'content-type': 'application/sdp' }, body: offer.sdp });
+    if (!r.ok) throw new Error('WHEP ' + r.status);
+    const answer = await r.text();
+    await pc.setRemoteDescription({ type: 'answer', sdp: answer });
+  } catch (e) {
+    console.warn('[guest] retorno PGM indisponível', e.message);
+  }
+}
+
+async function start() {
+  err.textContent = '';
+  const name = nameInput.value.trim() || 'Convidado';
+  localStorage.setItem('castcall.name', name);
+  $('#go').disabled = true;
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) {
+    err.textContent = e.name === 'NotAllowedError' ? 'Permissão de câmera/microfone negada. Libere no navegador e tente de novo.' : 'Não foi possível abrir a câmera: ' + e.message;
+    $('#go').disabled = false;
+    return;
+  }
+  local.srcObject = localStream;
+  local.play().catch(() => {});
+  join.classList.add('hidden');
+  await loadIce();
+  sig = new Signaling();
+  sig.on('welcome', (m) => { hostId = m.hostId || ''; setStatus(hostId ? 'Conectando ao estúdio…' : 'Aguardando o estúdio'); if (hostId) makePeer(); else $('#wait').classList.remove('hidden'); });
+  sig.on('host-online', (m) => { hostId = m.hostId || ''; $('#wait').classList.add('hidden'); makePeer(); });
+  sig.on('host-offline', () => { closePeer(); hostId = ''; setStatus('Estúdio saiu; aguardando…'); $('#wait').classList.remove('hidden'); });
+  sig.on('signal', (m) => {
+    if (m.from !== hostId) return;
+    const isProg = m.data?.pc === 'prog';
+    if (isProg) { if (!progPeer) makeProg(); progPeer?.handle(m.data); return; }
+    peer?.handle(m.data);
+  });
+  sig.on('control', (m) => {
+    const action = m.action;
+    if (action === 'mute') { micOn = false; localStream?.getAudioTracks().forEach((x) => (x.enabled = false)); sendState(); }
+    else if (action === 'unmute') { micOn = true; localStream?.getAudioTracks().forEach((x) => (x.enabled = true)); sendState(); }
+    else if (action === 'cam-off') { camOn = false; localStream?.getVideoTracks().forEach((x) => (x.enabled = false)); sendState(); }
+    else if (action === 'cam-on') { camOn = true; localStream?.getVideoTracks().forEach((x) => (x.enabled = true)); sendState(); }
+    else if (action === 'kick') { setStatus('Você foi removido da sala.'); try { sig.close(); } catch {} localStream?.getTracks().forEach((x) => x.stop()); }
+  });
+  sig.on('error', (m) => { setStatus(m.message || 'Erro de conexão'); });
+  sig.on('close', () => setStatus('Reconectando…'));
+  sig.connect({ type: 'join', room, role: 'guest', name, state: stateMsg() });
+  joined = true;
+  updateButtons();
+}
+function stateMsg() { return { name: nameInput.value.trim() || 'Convidado', camOn, micOn }; }
+function closePeer() { try { peer?.close(); } catch {} peer = null; try { progPeer?.close(); } catch {} progPeer = null; }
+function makePeer() {
+  if (!hostId || !localStream) return;
+  peer = new Peer({ id: hostId, polite: true, signal: (data) => sig.send({ type: 'signal', to: hostId, data: { ...data, pc: 'main' } }) });
+  for (const t of localStream.getTracks()) peer.pc.addTrack(t, localStream);
+  peer.on('state', (st) => { if (st === 'connected') console.log('[guest] main connected'); });
+  if (!progPeer) makeProg();
+}
+function makeProg() {
+  if (!hostId) return;
+  progPeer = new Peer({ id: hostId, polite: true, signal: (data) => sig.send({ type: 'signal', to: hostId, data: { ...data, pc: 'prog' } }) });
+  progPeer.on('track', (e) => {
+    const stream = e.streams?.[0] || new MediaStream([e.track]);
+    if (pgmReturn) return;
+    if (e.track.kind === 'video') { remote.srcObject = stream; remote.play().catch(() => {}); pgmReturn = true; setStatus('No ar — PGM do OBS'); $('#wait').classList.add('hidden'); }
+    else if (e.track.kind === 'audio') { remote.srcObject = remote.srcObject || stream; }
+  });
+  progPeer.on('state', (st) => { if (st === 'connected') setStatus('No ar'); });
+}
+function updateButtons() {
+  $('#mic').className = micOn ? 'on' : 'off';
+  $('#cam').className = camOn ? 'on' : 'off';
+  $('#mic').textContent = micOn ? '🎙' : '🔇';
+  $('#cam').textContent = camOn ? '📷' : '🚫';
+}
+function sendState() { if (sig) sig.send({ type: 'state', state: stateMsg() }); updateButtons(); }
+window.__castcall = { get sig() { return sig; }, get peer() { return peer; }, get progPeer() { return progPeer; }, get hostId() { return hostId; }, get local() { return localStream; } };
+$('#go').onclick = start;
+nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') start(); });
+$('#mic').onclick = () => { micOn = !micOn; localStream?.getAudioTracks().forEach((t) => (t.enabled = micOn)); sendState(); };
+$('#cam').onclick = () => { camOn = !camOn; localStream?.getVideoTracks().forEach((t) => (t.enabled = camOn)); sendState(); };
+$('#leave').onclick = () => { try { sig?.close(); } catch {} localStream?.getTracks().forEach((t) => t.stop()); location.reload(); };
+</script>
+</body>
+</html>

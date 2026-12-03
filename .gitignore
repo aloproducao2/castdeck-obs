@@ -1,0 +1,18 @@
+# Build / binários
+obs-plugin/dist/
+obs-plugin/node_modules/
+obs-plugin/cloudflared.exe
+obs-plugin/mediamtx.exe
+obs-plugin/*.dll
+obs-plugin/native/*.dll
+obs-plugin/native/*.obj
+obs-plugin/native/*.lib
+obs-plugin/native/*.exp
+obs-plugin/native/*.pdb
+obs-plugin/native/obs-studio/
+
+# Logs e temporários
+*.log
+.tmp-*
+tmp/
+temp/

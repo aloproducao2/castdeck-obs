@@ -1,0 +1,14 @@
+logLevel: warn
+rtsp: yes
+rtmp: yes
+webrtc: yes
+hls: yes
+hlsAddress: :8888
+hlsAlwaysRemux: yes
+hlsVariant: lowLatency
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+srt: yes
+api: no
+paths:
+  castcall:

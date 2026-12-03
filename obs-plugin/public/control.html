@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle da chamada — CastCall</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/control.css">
+</head>
+<body class="ctrl">
+<header class="ctrl-top">
+  <div class="logo">CC</div>
+  <div class="grow"><h1 id="room-name">Controle da chamada</h1><div class="hint" id="room-sub">Carregando…</div></div>
+  <span class="badge" id="host-state">host…</span>
+  <a class="btn sm ghost" href="/" title="Voltar ao painel">Painel</a>
+</header>
+<main class="ctrl-main">
+  <section class="ctrl-preview card">
+    <div class="ctrl-preview-head"><strong>Programa no OBS</strong><span class="hint" id="preview-at">—</span></div>
+    <div class="ctrl-preview-box"><img id="preview" alt="Prévia do programa"></div>
+  </section>
+  <section class="ctrl-side">
+    <div class="card ctrl-pgm">
+      <div class="row"><strong class="grow">PGM no OBS</strong><span class="badge" id="pgm-state">desligado</span></div>
+      <label class="ctrl-label" for="pgm-video">Fonte de vídeo</label>
+      <select id="pgm-video"><option value="">Escolha uma fonte de vídeo</option></select>
+      <label class="ctrl-label" for="pgm-audio">Fonte de áudio</label>
+      <select id="pgm-audio"><option value="">Mix do programa</option></select>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm primary grow" id="pgm-start">Ligar PGM</button>
+        <button class="btn sm" id="pgm-stop">Parar</button>
+      </div>
+      <div class="hint" style="margin-top:6px">O vídeo escolhido vira o programa do OBS; o áudio escolhido fica isolado no mixer. O retorno vai aos convidados por WebRTC.</div>
+    </div>
+    <div class="card ctrl-bg">
+      <div class="row"><strong class="grow">Fundo do palco</strong><span class="hint">cor ou imagem</span></div>
+      <div class="row" style="margin-top:8px">
+        <input type="color" id="bg-color" value="#090c13" title="Cor do fundo">
+        <input id="bg-url" class="grow" placeholder="URL de imagem (opcional)" autocomplete="off">
+      </div>
+      <div class="row" style="margin-top:7px">
+        <button class="btn sm primary" id="bg-apply">Aplicar fundo</button>
+        <button class="btn sm" id="bg-clear">Só cor</button>
+      </div>
+    </div>
+    <div class="card ctrl-visual">
+      <div class="row"><strong class="grow">Visual dos quadros</strong><span class="hint">nomes e acabamento</span></div>
+      <label class="ctrl-check"><input type="checkbox" id="vis-names"> Mostrar nomes</label>
+      <label class="ctrl-label" for="vis-style">Estilo do nome</label>
+      <select id="vis-style"><option value="bubble">Bolha</option><option value="block">Bloco</option><option value="minimal">Minimalista</option></select>
+      <div class="row" style="margin-top:8px">
+        <label class="ctrl-check"><input type="checkbox" id="vis-rounded"> Cantos arredondados</label>
+        <label class="ctrl-check"><input type="checkbox" id="vis-border"> Borda</label>
+        <label class="ctrl-check"><input type="checkbox" id="vis-shadow"> Sombra</label>
+      </div>
+    </div>
+    <div class="card ctrl-layouts">
+      <div class="row"><strong class="grow">Layout</strong><span class="hint">aplicado na hora</span></div>
+      <div class="layout-btns">
+        <button data-layout="grid" class="layout-btn"><span class="li">▦</span><b>Grade</b><small>todos iguais</small></button>
+        <button data-layout="feature" class="layout-btn"><span class="li">▣</span><b>Destaque</b><small>um grande</small></button>
+        <button data-layout="solo" class="layout-btn"><span class="li">▢</span><b>Solo</b><small>um no ar</small></button>
+      </div>
+      <div class="row" style="margin-top:10px"><span class="hint">Convidados</span><span class="badge" id="guest-count">0</span></div>
+      <button class="btn sm" id="layout-create" style="margin-top:9px;width:100%">＋ Criar layout personalizado</button>
+    </div>
+    <div class="card ctrl-layoutmaker hidden" id="layout-maker">
+      <div class="row"><strong class="grow">Editor de layout</strong><button class="btn sm" id="le-close">Fechar</button></div>
+      <p class="hint">Arraste os espaços. O espaço 1 recebe o 1º convidado, o 2 o 2º, e assim por diante.</p>
+      <div class="le-canvas" id="le-canvas"></div>
+      <div class="row" style="margin-top:7px">
+        <button class="btn sm" id="le-add">＋ Espaço</button>
+        <button class="btn sm" id="le-rem">Remover</button>
+        <button class="btn sm" id="le-2col">2 colunas</button>
+        <button class="btn sm" id="le-pip">PiP</button>
+      </div>
+      <button class="btn sm primary" id="le-save" style="width:100%;margin-top:7px">Salvar e usar layout</button>
+    </div>
+    <div class="card ctrl-scenes">
+      <div class="row"><strong class="grow">Cenas do palco</strong><button class="btn sm primary" id="scene-save">Salvar cena</button></div>
+      <div class="scene-list" id="scene-list"><span class="hint">Nenhuma cena salva.</span></div>
+      <div class="hint" style="margin-top:6px">Cada cena guarda o layout, o destaque e a ordem dos convidados.</div>
+    </div>
+    <div class="card ctrl-playout">
+      <div class="row"><strong class="grow">Playout do OBS</strong><span class="hint">mídia na cena</span></div>
+      <select id="media-src" style="margin-top:9px"><option value="">Nenhuma mídia encontrada</option></select>
+      <div class="row" style="margin-top:7px">
+        <button class="btn sm" data-media="play">▶</button>
+        <button class="btn sm" data-media="pause">⏸</button>
+        <button class="btn sm" data-media="restart">↻</button>
+        <button class="btn sm" data-media="stop">■</button>
+      </div>
+      <div class="hint" style="margin-top:6px">Controla fontes de mídia que já estão na cena do OBS.</div>
+    </div>
+    <div class="card ctrl-help">
+      <strong>Como usar</strong>
+      <p class="hint">Clique numa miniatura para dar <b>destaque</b> (layout Destaque) ou <b>Solo</b>. Arraste as miniaturas para mudar a ordem do palco. Use os botões de microfone/câmera para controlar o convidado. O programa é o que o OBS está enviando no retorno.</p>
+    </div>
+  </section>
+  <section class="card ctrl-guests">
+    <div class="row" style="margin-bottom:10px"><strong class="grow">Miniaturas</strong><span class="hint">clique para selecionar</span></div>
+    <div class="guest-grid" id="guests"><div class="empty">Aguardando convidados…</div></div>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const room = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
+let ui = { layout: 'grid', solo: '', featured: '', order: [], slots: [], background: { type: 'color', value: '#090c13' } };
+let lastThumb = new Map();
+let dragGuest = '';
+let dragMoved = false;
+let toastTimer = 0;
+function toast(t, ok = true) {
+  clearTimeout(toastTimer);
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.append(el); }
+  el.textContent = t; el.style.borderColor = ok ? '#3ddc97' : '#ff5c6c';
+  toastTimer = setTimeout(() => el.remove(), 3000);
+}
+async function api(url, opt) { const r = await fetch(url, opt); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Erro ' + r.status); return j; }
+async function setLayout(layout, patch = {}) {
+  try { const j = await api(`/api/rooms/${room}/ui`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ layout, ...patch }) }); ui = j.ui; paint(); } catch (e) { toast(e.message, false); }
+}
+async function control(gid, action) {
+  try { await api(`/api/rooms/${room}/guest/${gid}/control`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action }) }); toast('Comando enviado.'); } catch (e) { toast(e.message, false); }
+}
+let scenes = [];
+function renderScenes() {
+  const box = $('#scene-list');
+  if (!box) return;
+  if (!scenes.length) { box.innerHTML = '<span class="hint">Nenhuma cena salva.</span>'; return; }
+  box.innerHTML = scenes.map((sc) => `<span class="scene-chip" data-scene="${sc.id}" title="Aplicar ${sc.name}"><b>${sc.name}</b><button class="scene-x" data-scene-del="${sc.id}" title="Excluir cena">✕</button></span>`).join('');
+  box.querySelectorAll('[data-scene]').forEach((el) => (el.onclick = async (e) => {
+    if (e.target.closest('[data-scene-del]')) return;
+    try { const j = await api(`/api/rooms/${room}/scenes/${el.dataset.scene}/apply`, { method: 'POST' }); ui = j.ui; toast('Cena aplicada.'); refresh(); } catch (err) { toast(err.message, false); }
+  }));
+  box.querySelectorAll('[data-scene-del]').forEach((b) => (b.onclick = async (e) => {
+    e.stopPropagation();
+    if (!confirm('Excluir esta cena?')) return;
+    try { await api(`/api/rooms/${room}/scenes/${b.dataset.sceneDel}`, { method: 'DELETE' }); await loadScenes(); } catch (err) { toast(err.message, false); }
+  }));
+}
+async function loadScenes() {
+  try { scenes = (await api(`/api/rooms/${room}/scenes`)).scenes || []; renderScenes(); } catch {}
+}
+async function loadObsSources() {
+  try {
+    const i = await api('/api/obs/inputs');
+    const inputs = i.inputs || [];
+    const audioOnly = /wasapi|pulse|coreaudio|audio_input|audio_output/i;
+    const videos = inputs.filter((x) => !audioOnly.test(x.kind));
+    const vsel = $('#pgm-video');
+    const vcur = vsel.value;
+    vsel.innerHTML = '<option value="">Escolha uma fonte de vídeo</option>' + videos.map((x) => `<option value="${x.name.replace(/"/g, '&quot;')}">${x.name}</option>`).join('');
+    if (videos.some((x) => x.name === vcur)) vsel.value = vcur;
+    const asel = $('#pgm-audio');
+    const acur = asel.value;
+    asel.innerHTML = '<option value="">Mix do programa</option>' + inputs.map((x) => `<option value="${x.name.replace(/"/g, '&quot;')}">${x.name}</option>`).join('');
+    if (inputs.some((x) => x.name === acur)) asel.value = acur;
+    const list = inputs.filter((x) => /media|ffmpeg|vlc|m[ií]dia/i.test(x.kind + ' ' + x.name));
+    const ms = $('#media-src');
+    ms.innerHTML = list.length ? list.map((x) => `<option value="${x.name.replace(/"/g, '&quot;')}">${x.name}</option>`).join('') : '<option value="">Nenhuma mídia encontrada</option>';
+  } catch {}
+}
+async function refreshPgm() {
+  try {
+    const st = await api('/api/obs/pgm');
+    const b = $('#pgm-state');
+    b.textContent = st.on ? 'no ar' : 'desligado';
+    b.className = 'badge' + (st.on ? ' on' : '');
+  } catch {}
+}
+$('#pgm-start').onclick = async () => {
+  const video = $('#pgm-video').value;
+  if (!video) return toast('Escolha a fonte de vídeo do PGM.', false);
+  try {
+    const r = await api('/api/obs/pgm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ on: true, room, video, audio: $('#pgm-audio').value }) });
+    toast(r.scene ? `PGM no ar · ${video}` : 'PGM no ar.'); refreshPgm();
+  } catch (e) { toast(e.message, false); }
+};
+$('#pgm-stop').onclick = async () => {
+  try { await api('/api/obs/pgm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ on: false }) }); toast('PGM parado.'); refreshPgm(); } catch (e) { toast(e.message, false); }
+};
+document.querySelectorAll('[data-media]').forEach((b) => (b.onclick = async () => {
+  const input = $('#media-src').value;
+  if (!input) return toast('Nenhuma fonte de mídia na cena.', false);
+  try { await api('/api/obs/media', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ input, action: b.dataset.media }) }); } catch (e) { toast(e.message, false); }
+}));
+$('#scene-save').onclick = async () => {
+  const name = prompt('Nome da cena:', `Cena ${scenes.length + 1}`);
+  if (!name) return;
+  try { await api(`/api/rooms/${room}/scenes`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) }); await loadScenes(); toast('Cena salva.'); } catch (e) { toast(e.message, false); }
+};
+function applyBackground() {
+  const url = $('#bg-url').value.trim();
+  const background = url ? { type: 'image', value: url } : { type: 'color', value: $('#bg-color').value || '#090c13' };
+  setLayout(ui.layout, { background });
+}
+$('#bg-apply').onclick = applyBackground;
+$('#bg-clear').onclick = () => { $('#bg-url').value = ''; applyBackground(); };
+function applyVisual() {
+  const visual = {
+    showNames: $('#vis-names').checked,
+    nameStyle: $('#vis-style').value,
+    rounded: $('#vis-rounded').checked ? 14 : 0,
+    border: $('#vis-border').checked,
+    shadow: $('#vis-shadow').checked,
+  };
+  setLayout(ui.layout, { visual });
+}
+for (const id of ['vis-names', 'vis-style', 'vis-rounded', 'vis-border', 'vis-shadow']) $('#' + id).addEventListener('change', applyVisual);
+let leSlots = [], leSel = 0;
+function drawLayoutMaker() {
+  const cv = $('#le-canvas');
+  if (!cv) return;
+  cv.innerHTML = '';
+  leSlots.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'le-slot' + (i === leSel ? ' sel' : '');
+    el.style.cssText = `left:${s.x * 100}%;top:${s.y * 100}%;width:${s.w * 100}%;height:${s.h * 100}%`;
+    el.innerHTML = `<span>${i + 1}</span><i class="le-handle"></i>`;
+    el.onpointerdown = (e) => {
+      e.preventDefault();
+      leSel = i;
+      const resize = e.target.classList.contains('le-handle');
+      const box = cv.getBoundingClientRect();
+      const start = { px: e.clientX, py: e.clientY, ...s };
+      try { cv.setPointerCapture(e.pointerId); } catch {}
+      const move = (ev) => {
+        const dx = (ev.clientX - start.px) / box.width;
+        const dy = (ev.clientY - start.py) / box.height;
+        if (resize) {
+          s.w = Math.max(0.05, Math.min(1 - s.x, start.w + dx));
+          s.h = Math.max(0.05, Math.min(1 - s.y, start.h + dy));
+        } else {
+          s.x = Math.max(0, Math.min(1 - s.w, start.x + dx));
+          s.y = Math.max(0, Math.min(1 - s.h, start.y + dy));
+        }
+        el.style.cssText = `left:${s.x * 100}%;top:${s.y * 100}%;width:${s.w * 100}%;height:${s.h * 100}%`;
+      };
+      const up = () => { cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); };
+      cv.addEventListener('pointermove', move);
+      cv.addEventListener('pointerup', up);
+      cv.addEventListener('pointercancel', up);
+    };
+    cv.append(el);
+  });
+}
+function openLayoutMaker() {
+  leSlots = Array.isArray(ui.slots) && ui.slots.length ? ui.slots.map((s) => ({ ...s })) : [{ x: 0.03, y: 0.12, w: 0.455, h: 0.76 }, { x: 0.515, y: 0.12, w: 0.455, h: 0.76 }];
+  leSel = 0;
+  $('#layout-maker').classList.remove('hidden');
+  drawLayoutMaker();
+}
+$('#layout-create').onclick = openLayoutMaker;
+$('#le-close').onclick = () => $('#layout-maker').classList.add('hidden');
+$('#le-add').onclick = () => { if (leSlots.length >= 8) return; leSel = leSlots.length; leSlots.push({ x: 0.3, y: 0.3, w: 0.32, h: 0.32 }); drawLayoutMaker(); };
+$('#le-rem').onclick = () => { if (leSlots.length <= 1) return; leSlots.splice(leSel, 1); leSel = Math.max(0, leSel - 1); drawLayoutMaker(); };
+$('#le-2col').onclick = () => { leSlots = [{ x: 0.03, y: 0.12, w: 0.455, h: 0.76 }, { x: 0.515, y: 0.12, w: 0.455, h: 0.76 }]; leSel = 0; drawLayoutMaker(); };
+$('#le-pip').onclick = () => { leSlots = [{ x: 0, y: 0, w: 1, h: 1 }, { x: 0.72, y: 0.68, w: 0.25, h: 0.28 }]; leSel = 0; drawLayoutMaker(); };
+$('#le-save').onclick = async () => {
+  const name = prompt('Nome do layout:', `Layout ${new Date().toLocaleTimeString('pt-BR')}`);
+  if (!name) return;
+  const id = 'c-' + Math.random().toString(36).slice(2, 8);
+  try {
+    await setLayout(id, { slots: leSlots, solo: '', featured: '' });
+    $('#layout-maker').classList.add('hidden');
+    toast('Layout aplicado. Salve uma cena para guardar.');
+  } catch (e) { toast(e.message, false); }
+};
+function paint() {
+  document.querySelectorAll('[data-layout]').forEach((b) => b.classList.toggle('on', b.dataset.layout === ui.layout));
+}
+function orderedGuests(guests) {
+  const ord = Array.isArray(ui.order) ? ui.order : [];
+  const pos = new Map(ord.map((id, i) => [id, i]));
+  return [...guests].sort((a, b) => (pos.has(a.id) ? pos.get(a.id) : 999) - (pos.has(b.id) ? pos.get(b.id) : 999));
+}
+function renderGuests(guests, thumbs) {
+  if (dragGuest) return; // não recria os cards no meio do arrasto
+  const box = $('#guests');
+  const thumbMap = new Map((thumbs || []).map((t) => [t.id, t]));
+  if (!guests.length) { box.innerHTML = '<div class="empty">Aguardando convidados entrarem na sala…</div>'; return; }
+  const ordered = orderedGuests(guests);
+  box.innerHTML = ordered.map((g) => {
+    const t = thumbMap.get(g.id);
+    const data = t?.data || '';
+    const active = ui.solo === g.id ? 'solo' : ui.featured === g.id ? 'featured' : '';
+    return `<div class="guest-card ${active}" data-gid="${g.id}" draggable="true" title="Arraste para mudar a ordem do palco">
+      <div class="thumb">${data ? `<img data-thumb="${g.id}" src="${data}">` : '<div class="thumb-empty">sem vídeo</div>'}<span class="tag">${g.state?.camOn === false ? 'câmera off' : 'no ar'}</span></div>
+      <div class="gname"><b>${g.name}</b><span class="hint">${g.state?.micOn === false ? 'mudo' : 'microfone'}</span></div>
+      <div class="gacts">
+        <button class="btn sm" data-mute="${g.id}" title="Microfone">${g.state?.micOn === false ? '🔇' : '🎙'}</button>
+        <button class="btn sm" data-cam="${g.id}" title="Câmera">${g.state?.camOn === false ? '🚫' : '📷'}</button>
+        <button class="btn sm primary" data-feature="${g.id}" title="Destaque">Destaque</button>
+        <button class="btn sm" data-solo-btn="${g.id}" title="Solo">Solo</button>
+        <button class="btn sm danger" data-kick="${g.id}" title="Remover">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-thumb]').forEach((img) => { img.onerror = () => { img.replaceWith(Object.assign(document.createElement('div'), { className: 'thumb-empty', textContent: 'sem vídeo' })); }; });
+  box.querySelectorAll('[data-mute]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const g = guests.find((x) => x.id === b.dataset.mute); control(b.dataset.mute, g?.state?.micOn === false ? 'unmute' : 'mute'); }));
+  box.querySelectorAll('[data-cam]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const g = guests.find((x) => x.id === b.dataset.cam); control(b.dataset.cam, g?.state?.camOn === false ? 'cam-on' : 'cam-off'); }));
+  box.querySelectorAll('[data-feature]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); setLayout('feature', { featured: b.dataset.feature, solo: '' }); }));
+  box.querySelectorAll('[data-solo-btn]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); setLayout('solo', { solo: b.dataset.soloBtn, featured: '' }); }));
+  box.querySelectorAll('[data-kick]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); if (confirm('Remover este convidado?')) control(b.dataset.kick, 'kick'); }));
+  box.querySelectorAll('.guest-card').forEach((card) => {
+    card.addEventListener('dragstart', (e) => {
+      dragGuest = card.dataset.gid;
+      dragMoved = true;
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/x-castcall-guest', dragGuest); } catch {}
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+      box.querySelectorAll('.drop-before,.drop-after').forEach((n) => n.classList.remove('drop-before', 'drop-after'));
+      setTimeout(() => { dragGuest = ''; dragMoved = false; }, 80);
+    });
+    card.addEventListener('dragover', (e) => {
+      if (!dragGuest || dragGuest === card.dataset.gid) return;
+      e.preventDefault();
+      const r = card.getBoundingClientRect();
+      const after = e.clientY > r.top + r.height / 2;
+      box.querySelectorAll('.drop-before,.drop-after').forEach((n) => n.classList.remove('drop-before', 'drop-after'));
+      card.classList.add(after ? 'drop-after' : 'drop-before');
+    });
+    card.addEventListener('dragleave', () => card.classList.remove('drop-before', 'drop-after'));
+    card.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const target = card.dataset.gid;
+      if (!dragGuest || dragGuest === target) return;
+      const ids = ordered.map((x) => x.id).filter((id) => id !== dragGuest);
+      let at = ids.indexOf(target);
+      if (at < 0) at = ids.length;
+      const r = card.getBoundingClientRect();
+      if (e.clientY > r.top + r.height / 2) at++;
+      ids.splice(at, 0, dragGuest);
+      setLayout(ui.layout, { order: ids });
+    });
+    card.onclick = () => { if (!dragMoved) setLayout($('.layout-btn.on')?.dataset.layout || 'feature', { featured: card.dataset.gid }); };
+  });
+}
+async function refresh() {
+  try {
+    const j = await api(`/api/rooms/${room}/live`);
+    ui = j.ui || ui;
+    if (ui.background) {
+      if (ui.background.type === 'image') $('#bg-url').value = ui.background.value || '';
+      else { $('#bg-color').value = /^#[0-9a-f]{6}$/i.test(ui.background.value || '') ? ui.background.value : '#090c13'; $('#bg-url').value = ''; }
+    }
+    const vis = ui.visual || {};
+    $('#vis-names').checked = vis.showNames !== false;
+    $('#vis-style').value = ['bubble', 'block', 'minimal'].includes(vis.nameStyle) ? vis.nameStyle : 'bubble';
+    $('#vis-rounded').checked = Number(vis.rounded ?? 14) > 0;
+    $('#vis-border').checked = !!vis.border;
+    $('#vis-shadow').checked = vis.shadow !== false;
+    $('#host-state').textContent = j.host ? 'host conectado' : 'host offline';
+    $('#host-state').className = 'badge ' + (j.host ? 'on' : '');
+    $('#guest-count').textContent = (j.guests || []).length;
+    $('#room-sub').textContent = `${(j.guests || []).length} convidado(s) · layout ${ui.layout}`;
+    $('#preview-at').textContent = j.preview ? 'atualizando' : 'sem prévia';
+    if (j.preview) $('#preview').src = j.preview;
+    renderGuests(j.guests || [], j.thumbs || []);
+    paint();
+  } catch (e) { $('#room-sub').textContent = e.message; }
+}
+document.querySelectorAll('[data-layout]').forEach((b) => (b.onclick = () => setLayout(b.dataset.layout, { solo: '', featured: '' })));
+loadScenes();
+loadObsSources();
+refreshPgm();
+refresh();
+setInterval(refresh, 1200);
+setInterval(refreshPgm, 2500);
+setInterval(loadObsSources, 10000);
+</script>
+</body>
+</html>

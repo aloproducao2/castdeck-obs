@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CastCall for OBS</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+body{padding:12px;background:var(--bg)}
+h1{font-size:16px;margin:0 0 2px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#8b6dff,#3ddc97);display:grid;place-items:center;font-weight:800}
+.rooms{display:grid;gap:10px}
+.room{padding:12px}
+.room h3{font-size:14px;margin:0}
+.room .links{display:grid;gap:6px;margin-top:9px}
+.link{display:flex;gap:6px;align-items:center;background:#0f131c;border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+.link code{flex:1;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--mut);text-align:center;padding:20px}
+.stage-overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#0b0e15}
+.stage-overlay.hidden{display:none}
+.stage-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:#111620}
+.stage-head strong{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-head a{color:#a99bff;font-size:11px;text-decoration:none}
+#stage-frame{flex:1;width:100%;border:0;background:#0b0e15}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">CC</div>
+  <div class="grow"><h1>CastCall for OBS</h1><div class="hint">Convidados e gestão de salas — fonte de vídeo para o OBS</div></div>
+  <span class="badge" id="tunnel">túnel…</span>
+</div>
+<div class="card" id="narrow-tip" style="display:none;margin-bottom:10px;border-color:#8b6dff">
+  <strong>Painel estreito no dock do OBS.</strong>
+  <div class="hint" style="margin:4px 0 9px">Para criar salas e copiar links com mais conforto, abra o painel completo numa janela normal.</div>
+  <button class="primary" id="open-wide">Abrir painel grande</button>
+</div>
+<div class="card" style="margin-bottom:10px">
+  <div class="row">
+    <input id="new-name" class="grow" maxlength="40" placeholder="Nome da sala (ex.: Podcast ao vivo)">
+    <button class="primary" id="new-room">Criar sala</button>
+  </div>
+  <div class="hint" style="margin-top:7px">O convidado abre o link, entra com câmera/microfone e aparece no quadro da sala. No OBS, a fonte de navegador usa a chamada desta sala.</div>
+</div>
+<div class="rooms" id="rooms"><div class="empty">Carregando…</div></div>
+<div class="card" style="margin-top:10px">
+  <div class="row"><strong class="grow">Integração com o OBS</strong><span class="badge" id="obs-state">verificando…</span></div>
+  <div class="hint" id="obs-hint" style="margin-top:6px">O botão “Adicionar ao OBS” cria/atualiza uma Browser Source na cena atual.</div>
+</div>
+<div class="stage-overlay hidden" id="stage-overlay">
+  <div class="stage-head">
+    <strong id="stage-title">Palco</strong>
+    <a id="stage-window" href="#" target="_blank" rel="noopener">Abrir em janela</a>
+    <button class="sm" id="stage-close">Fechar</button>
+  </div>
+  <iframe id="stage-frame" title="Palco do CastCall" src="about:blank"></iframe>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let toastTimer = 0;
+function toast(t, ok = true) {
+  clearTimeout(toastTimer);
+  let el = document.querySelector('.toast');
+  if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.append(el); }
+  el.textContent = t;
+  el.style.borderColor = ok ? '#3ddc97' : '#ff5c6c';
+  toastTimer = setTimeout(() => el.remove(), 3500);
+}
+async function api(url, opt) {
+  const r = await fetch(url, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Erro ' + r.status);
+  return j;
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast('Link copiado.'); }
+  catch { window.prompt('Copie o link:', text); }
+}
+function renderRooms(rooms) {
+  const box = $('#rooms');
+  if (!rooms.length) { box.innerHTML = '<div class="empty">Nenhuma sala. Crie a primeira.</div>'; return; }
+  box.innerHTML = rooms.map((r) => `
+    <div class="card room" data-id="${r.id}">
+      <div class="row"><h3 class="grow">${r.name}</h3><span class="badge ${r.online ? 'on' : ''}">${r.online ? r.online + ' na sala' : 'vazia'}</span></div>
+      <div class="links">
+        <div class="link"><span class="hint">Convidado</span><code class="mono">${r.guestUrl}</code><button class="sm" data-copy="${r.guestUrl}">Copiar</button></div>
+        <div class="link"><span class="hint">Chamada/OBS</span><code class="mono">${r.obsUrl}</code><button class="sm" data-copy="${r.obsUrl}">Copiar</button></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="primary sm" data-obs="${r.id}">Adicionar ao OBS</button>
+        <button class="sm" data-stage="${r.id}" data-name="${r.name}">Palco</button>
+        <a href="/control/${r.id}" target="_blank" rel="noopener"><button class="sm">Janela</button></a>
+        <a href="${r.obsUrl}" target="_blank" rel="noopener"><button class="sm">Abrir chamada</button></a>
+        <button class="danger sm" data-del="${r.id}">Excluir sala</button>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = () => copy(b.dataset.copy)));
+  box.querySelectorAll('[data-stage]').forEach((b) => (b.onclick = () => openStage(b.dataset.stage, b.dataset.name)));
+  box.querySelectorAll('[data-obs]').forEach((b) => (b.onclick = async () => {
+    b.disabled = true; b.textContent = 'Adicionando…';
+    try { const r = await api(`/api/rooms/${b.dataset.obs}/obs`, { method: 'POST' }); toast(r.created ? 'Browser Source criada na cena atual.' : 'Browser Source atualizada no OBS.'); }
+    catch (e) { toast(e.message, false); }
+    b.disabled = false; b.textContent = 'Adicionar ao OBS';
+  }));
+  box.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('Excluir esta sala? Os convidados serão desconectados.')) return;
+    try { await api('/api/rooms/' + b.dataset.del, { method: 'DELETE' }); refresh(); } catch (e) { toast(e.message, false); }
+  }));
+}
+let last = '';
+async function refresh() {
+  try {
+    const j = await api('/api/rooms');
+    const tb = $('#tunnel');
+    tb.textContent = j.tunnel?.status === 'on' ? 'Internet pronta' : j.tunnel?.status === 'starting' ? 'Abrindo túnel…' : 'Rede local';
+    tb.className = 'badge ' + (j.tunnel?.status === 'on' ? 'on' : '');
+    tb.title = j.tunnel?.url || j.tunnel?.error || '';
+    renderRooms(j.rooms || []);
+    try {
+      const o = await api('/api/obs/status');
+      const b = $('#obs-state');
+      b.textContent = o.available ? 'conectado' : 'OBS indisponível';
+      b.className = 'badge ' + (o.available ? 'on' : '');
+      $('#obs-hint').textContent = o.available ? 'O botão “Adicionar ao OBS” cria/atualiza uma Browser Source na cena atual.' : (o.error || 'Abra o OBS para integrar.');
+    } catch {}
+  } catch (e) { $('#rooms').innerHTML = `<div class="empty">${e.message}</div>`; }
+}
+$('#new-room').onclick = async () => {
+  const name = $('#new-name').value.trim();
+  try { await api('/api/rooms', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) }); $('#new-name').value = ''; refresh(); } catch (e) { toast(e.message, false); }
+};
+$('#new-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#new-room').click(); });
+$('#open-wide').onclick = async () => {
+  try { await api('/api/open-manager', { method: 'POST' }); toast('Painel aberto no navegador.'); }
+  catch (e) { toast(e.message, false); }
+};
+function openStage(id, name) {
+  const ov = $('#stage-overlay');
+  if (!ov) return;
+  $('#stage-title').textContent = 'Palco · ' + (name || 'sala');
+  $('#stage-window').href = '/control/' + encodeURIComponent(id);
+  $('#stage-frame').src = '/control/' + encodeURIComponent(id) + '?embed=1';
+  ov.classList.remove('hidden');
+}
+$('#stage-close').onclick = () => {
+  $('#stage-overlay').classList.add('hidden');
+  $('#stage-frame').src = 'about:blank';
+};
+if (innerWidth < 520) $('#narrow-tip').style.display = 'block';
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
