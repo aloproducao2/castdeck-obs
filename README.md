@@ -93,6 +93,24 @@ The installer also patches existing OBS shortcuts to include
 
 ---
 
+## Verifying the download
+
+Each release publishes a `.sha256` file next to the installer. On Windows:
+
+```powershell
+Get-FileHash .\CastDeck-for-OBS-Setup-0.2.42.exe -Algorithm SHA256
+```
+
+For 0.2.42 the expected value is:
+
+```text
+7a7b02dff55ed3613678bc2d843737d9dcb55c5b4fcfafbb45fe6ee12816c860
+```
+
+If the hash or the file size (277,332,668 bytes) does not match, the download is
+incomplete: download again, preferably from GitHub Releases, to a local folder
+(avoid OneDrive/network folders) and check your antivirus quarantine.
+
 ## How it works
 
 ```
