@@ -1,125 +1,158 @@
 <div align="center">
-  <img src="docs/banner.png" alt="CastDeck para OBS Studio" width="100%">
+  <img src="docs/banner.png" alt="CastDeck for OBS Studio" width="100%">
 </div>
 
-# CastDeck para OBS
+<h1 align="center">CastDeck for OBS</h1>
 
-[![OBS](https://img.shields.io/badge/OBS%20Studio-28%2B-8b6dff)](https://obsproject.com/)
-[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4)](https://www.microsoft.com/windows)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-3ddc97)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.40-8b6dff)](https://cast.flue.live/)
+<p align="center">
+  <b>The full CastDeck studio inside OBS Studio.</b><br>
+  Stage, guests, scenes, layouts, media, backgrounds and PGM — all in a native OBS dock.
+</p>
 
-Leve o **estúdio do CastDeck para dentro do OBS Studio**. O painel completo do
-CastDeck (palco, convidados, cenas, layouts, mídia, fundos e PGM) roda como
-**dock nativo do OBS**, sem abrir janela separada e sem sair do OBS.
+<p align="center">
+  <a href="https://github.com/aloproducao2/castdeck-obs/releases"><img alt="Release" src="https://img.shields.io/github/v/release/aloproducao2/castdeck-obs?style=flat-square&color=8b6dff"></a>
+  <a href="https://github.com/aloproducao2/castdeck-obs/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/aloproducao2/castdeck-obs/total?style=flat-square&color=3ddc97"></a>
+  <img alt="OBS" src="https://img.shields.io/badge/OBS%20Studio-28%2B-8b6dff?style=flat-square">
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square">
+  <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-3ddc97?style=flat-square">
+</p>
 
-> **Baixar:** [CastDeck-for-OBS-Setup-0.2.40.exe](https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.40.exe)
+<p align="center">
+  <a href="https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.40.exe"><b>⬇ Download the installer</b></a>
+  ·
+  <a href="https://github.com/aloproducao2/castdeck-obs/releases/latest">GitHub Releases</a>
+  ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a>
+  ·
+  <a href="docs/BUILDING.md">Building</a>
+</p>
+
+---
+
+## Why CastDeck for OBS?
+
+Most "guest call" tools live outside OBS: you compose in one app and push a
+window into OBS. CastDeck for OBS flips that — **the studio runs inside OBS**.
+You keep OBS in control of the program, and the CastDeck dock gives you the
+stage, the guests and the scene tools without switching windows.
+
+- No second application window.
+- No window capture hacks.
+- The original CastDeck app is untouched (own data dir and port).
 
 ---
 
 ## Screenshots
 
-| Estúdio no dock do OBS | Modo compacto (trilho de menus) |
+| CastDeck studio in the OBS dock | Compact mode (always-visible menu rail) |
 |---|---|
-| ![Estúdio CastDeck no OBS](docs/dock.png) | ![Modo compacto](docs/dock-compact.png) |
+| ![CastDeck studio dock](docs/dock.png) | ![Compact mode](docs/dock-compact.png) |
 
 ---
 
-## Recursos
+## Features
 
-- **Dock do CastDeck no OBS** — o estúdio real, não uma cópia simplificada.
-- **Palco e convidados** — chamadas de vídeo, mute, câmera, destaque e solo.
-- **Cenas e layouts** — grade, destaque, solo e **criador de layouts personalizados** (arraste e redimensione os espaços).
-- **Nomes e visual** — mostrar/ocultar nomes, estilos de tarja, cantos, borda e sombra.
-- **Fundo e playout** — cor/imagem de fundo e controle das mídias do OBS.
-- **PGM para o OBS** — botão **OBS** na navbar cria/atualiza a fonte Browser do programa no OBS.
-- **Permissão de câmera/mic** — o instalador cria atalhos do OBS já com `--enable-media-stream`.
-- **Layout compacto** — trilho lateral sempre visível e topbar/barra inferior sem cortes em docks estreitos.
-- **Tudo automático** — WebSocket do OBS, dock, firewall, licença e atalhos configurados pelo instalador.
-
----
-
-## Instalação
-
-1. Baixe o instalador:
-   [CastDeck-for-OBS-Setup-0.2.40.exe](https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.40.exe)
-2. Execute e aceite o UAC.
-3. Abra o OBS pelo atalho **OBS Studio (CastDeck)** (já vem com câmera/mic liberados).
-4. O painel **CastDeck** aparece no OBS em **Exibir → Docks**.
-
-O instalador também corrige os atalhos já existentes do OBS para abrirem com
-`--enable-media-stream`, então o dock sempre terá acesso a câmera e microfone.
-
-### Requisitos
-
-- Windows 10 ou 11 (64 bits)
-- OBS Studio 28+ (64 bits)
-- OBS WebSocket habilitado (o instalador ativa)
+| Area | What you get |
+|---|---|
+| **Dock** | The real CastDeck studio UI inside OBS, with the same modules and visual language. |
+| **Stage** | Bring guests to the stage, mute, camera on/off, spotlight, solo and drag to reorder. |
+| **Scenes** | Quick scenes (F1–F6) that save layout, stage, solo, background and visual settings. |
+| **Layouts** | Grid, feature, solo and a **custom layout creator** (drag/resize up to 8 slots). |
+| **Names & visuals** | Show/hide names, bubble/block/minimal name tags, rounded corners, border and shadow. |
+| **Backgrounds** | Solid color or image behind the composition. |
+| **Playout** | Control the OBS media sources from the panel. |
+| **Send PGM to OBS** | One click on the **OBS** button creates/updates a `CastDeck` Browser Source with the program. |
+| **Camera & mic** | The installer creates OBS shortcuts with `--enable-media-stream`, so the dock can capture camera/mic. |
+| **Compact dock** | Menu rail stays visible at any width; top bar and bottom bar never clip. |
+| **Zero setup** | OBS WebSocket, dock, firewall rules, shortcuts and license are configured by the installer. |
 
 ---
 
-## Como funciona
+## Installation
+
+1. Download the installer:
+   **[CastDeck-for-OBS-Setup-0.2.40.exe](https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.40.exe)**
+   (or grab it from [Releases](https://github.com/aloproducao2/castdeck-obs/releases/latest)).
+2. Run it and accept the UAC prompt.
+3. Open OBS through the **OBS Studio (CastDeck)** shortcut
+   (it already includes the camera/mic flag).
+4. The **CastDeck** dock appears in OBS under **View → Docks**.
+
+The installer also patches existing OBS shortcuts to include
+`--enable-media-stream`, so the dock always has camera and microphone access.
+
+### Requirements
+
+| | |
+|---|---|
+| OS | Windows 10 or 11 (64-bit) |
+| OBS | OBS Studio 28+ (64-bit) — tested on 32.2.1 |
+| OBS WebSocket | Built-in; the installer enables it automatically |
+| Build (optional) | Node.js 20+, Inno Setup 6, MSVC Build Tools |
+
+---
+
+## How it works
 
 ```
-┌─────────────┐   WebSocket 4455   ┌──────────────────┐
-│  OBS Studio │◄──────────────────►│  Servidor        │
-│  (dock)     │   cenas/fontes     │  CastDeck :3200  │
-│             │                    │  (headless)      │
-└──────┬──────┘                    └────────┬─────────┘
-       │ câmera virtual / áudio              │ WebRTC
-       ▼                                     ▼
-   fonte PGM  ───────────────────────►  convidados
+┌─────────────┐   OBS WebSocket (4455)   ┌────────────────────┐
+│  OBS Studio │◄────────────────────────►│  CastDeck server   │
+│  + dock     │   scenes / sources       │  headless :3200    │
+└──────┬──────┘                          └─────────┬──────────┘
+       │ virtual camera / program audio            │ WebRTC
+       ▼                                           ▼
+   PGM source  ────────────────────────────►  guests
 ```
 
-- O plugin nativo inicia o servidor do CastDeck **sem abrir janela**.
-- O servidor roda em porta e dados próprios (`%APPDATA%\CastCall\CastDeckData`),
-  sem alterar o app CastDeck instalado.
-- A ponte OBS ↔ CastDeck usa o **obs-websocket** para listar cenas/fontes,
-  montar o PGM e isolar o áudio.
-- O servidor e os filhos são encerrados junto com o OBS (Job Object).
+- The native plugin (`castcall-output.dll`) starts the CastDeck server **without opening a window**.
+- The server uses its own port and data dir (`%APPDATA%\CastCall\CastDeckData`) — the installed CastDeck app is never modified.
+- The OBS ↔ CastDeck bridge (`/api/obs/*`) uses **obs-websocket** to list scenes/sources, build the PGM scene and isolate audio.
+- The server and its children are tied to OBS through a **Job Object** (`KILL_ON_JOB_CLOSE`), so they stop when OBS closes — even after a crash.
+
+More details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
-## Estrutura do repositório
+## Repository layout
 
 ```
 obs-plugin/
-  native/        plugin nativo em C (castcall-output.dll)
-  server/        servidor/painel do plugin
-  public/        UI web usada pelo dock
-  installer/     Inno Setup + LEIA-ME
-  scripts/       postinstall, launcher, atalhos
-  build.mjs      gera servidor + instalador
-docs/            imagens do README
+  native/        native OBS plugin in C (castcall-output.dll)
+  server/        plugin server + OBS bridge
+  public/        web UI loaded by the OBS dock
+  installer/     Inno Setup script and README
+  scripts/       postinstall, launcher, shortcut helpers
+  build.mjs      builds the server bundle and the installer
+docs/            README images and technical docs
+CHANGELOG.md     release history
 LICENSE          AGPL-3.0
 ```
 
 ---
 
-## Compilar
+## Troubleshooting
 
-O plugin usa o servidor do CastDeck empacotado. Para gerar o instalador local:
-
-```powershell
-# a partir do repositório CastDeck (com build/tmp/castdeck-server.exe gerado)
-node build/build-exe.mjs --targets win-x64
-node obs-plugin/build.mjs
-```
-
-O resultado fica em `obs-plugin/dist/CastDeck-for-OBS-Setup-<versao>.exe`.
-
-Dependências de build:
-
-- Node.js 20+
-- Inno Setup 6
-- MSVC (Build Tools) para o plugin nativo
-- OBS Studio headers (para `obs-module.h`)
+| Symptom | Fix |
+|---|---|
+| Dock doesn't show up | Re-run `postinstall.ps1` from the install dir, or restart OBS. |
+| Camera/mic blocked in the dock | Open OBS through the **OBS Studio (CastDeck)** shortcut (`--enable-media-stream`). |
+| Server won't start | Check port 3200: `netstat -ano | findstr :3200`; kill a stale `castdeck-server.exe`. |
+| OBS crashes on exit | Update to the latest release; old builds released the legacy output during shutdown. |
+| Black/blank program source in OBS | Use the **OBS** button in the studio top bar to recreate the `CastDeck` Browser Source. |
 
 ---
 
-## Licença
+## Contributing
 
-Distribuído sob a **GNU Affero General Public License v3.0 (AGPL-3.0-only)**.
-Veja [LICENSE](LICENSE).
+Issues and pull requests are welcome. Please keep the repository standard in
+**English** (code comments, docs and commit messages). Product UI strings may
+remain localized (pt-BR) for end users.
+
+---
+
+## License
+
+Distributed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**.
+See [LICENSE](LICENSE).
 
 Copyright (C) 2026 Miguel Kallemback / [flue.live](https://flue.live).

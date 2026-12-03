@@ -1,0 +1,65 @@
+# Changelog
+
+All notable changes to **CastDeck for OBS** are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and the project adheres to [Semantic Versioning](https://semver.org/).
+
+## [0.2.40] — 2026-12-03
+
+### Added
+- **OBS button** in the studio top bar (`#btn-send-obs`) to create/update a
+  `CastDeck` Browser Source with the program (`POST /api/obs/send`).
+- Native plugin starts the CastDeck server through `castdeck-obs.cmd` with
+  `NO_OPEN=1` (headless, no separate window).
+- Windows **Job Object** (`KILL_ON_JOB_CLOSE`) so the server and its children
+  stop when OBS exits, even after a crash.
+- Installer creates OBS shortcuts with `--enable-media-stream` and patches the
+  existing OBS shortcuts (camera/mic access in the dock).
+- Installer page with the full **AGPL-3.0** license, bilingual README, and
+  third-party licenses in `licenses/`.
+- Dedicated compact layout for the OBS dock: always-visible menu rail (72 px),
+  one-line top bar, icon-only bottom bar under 640 px, contained PGM, compact
+  GC/media deck.
+
+### Fixed
+- Crash on OBS shutdown (`obs_output_destroy` / `audio_output_disconnect`):
+  the legacy UDP output is no longer auto-started and is safely stopped on
+  module unload.
+- Orphan `castdeck-server.exe` after closing OBS.
+- Resources menu clipped off-screen on narrow docks.
+- Side drawer close button overlapping the first rail item.
+- PGM overflowing the stage column on small docks.
+
+### Changed
+- Legacy `castcall_output` only starts with `CASTCALL_AUTOSTART=1`.
+- Repository documentation standardized in English.
+
+## [0.2.31] — 2026-12-03
+
+### Added
+- Dock loads the real CastDeck studio (`http://127.0.0.1:3200/obs-studio`).
+- OBS ↔ CastDeck bridge endpoints: `/api/obs/status`, `/scenes`, `/inputs`,
+  `/pgm`, `/send`.
+- `/obs-studio` route that opens (or creates) the first studio for the dock.
+
+### Fixed
+- Dock no longer loads the old CastCall manager.
+- PGM start/stop restores the previous scene and input mute states.
+
+## [0.2.23] — 2026-12-02
+
+### Added
+- First build with the CastDeck server bundled and the dock pointing to
+  `/obs-studio`.
+- Launcher with dedicated port (3200/3445) and isolated data dir.
+
+### Fixed
+- CastDeck server no longer opens its own window inside OBS.
+
+## [0.2.18] — 2026-12-01
+
+### Added
+- Manual PGM source selection (video + audio) through the control panel.
+- Layout creator with draggable/resizable slots and presets.
+- Names/visual settings (show names, bubble/block/minimal, rounded corners,
+  border, shadow) and scene snapshots.

@@ -1,5 +1,50 @@
-﻿CastDeck para OBS — Plugin de integração
-========================================
+CastDeck for OBS — Integration Plugin
+=====================================
+
+What it is
+----------
+Brings the CastDeck studio into OBS Studio as a browser dock. Control the
+stage, guests, scenes, layouts, media and PGM without leaving OBS.
+
+Requirements
+------------
+- Windows 10 or 11 (64-bit)
+- OBS Studio 28+ (64-bit)
+- OBS WebSocket enabled (the installer enables it automatically)
+
+What gets installed
+-------------------
+- Native "CastDeck" plugin in the OBS plugins folder
+- CastDeck server (runs headless in the background, no window)
+- CastDeck dock in OBS
+- "OBS Studio (CastDeck)" shortcuts (desktop and Start Menu)
+
+How to use
+----------
+1. Open OBS through the "OBS Studio (CastDeck)" shortcut.
+   It already enables camera and microphone access in the dock.
+2. The "CastDeck" panel appears in OBS (View > Docks).
+3. Use the panel normally: stage, guests, scenes and PGM.
+
+Notes
+-----
+- CastDeck does NOT open a separate window: it runs only inside OBS.
+- Studio data lives in the plugin's own folder
+  (%APPDATA%\CastCall\CastDeckData) and does NOT touch the installed CastDeck app.
+- If the panel does not appear, close and reopen OBS.
+
+License
+-------
+CastDeck is free software licensed under the GNU Affero General Public License
+v3.0 (AGPL-3.0-only). The full text is included in this installer and in the
+installation folder. Third-party components keep their own licenses (see the
+"licenses" folder).
+
+
+----------------------------------------------------------------------
+
+CastDeck para OBS — Plugin de integração (Português)
+====================================================
 
 O que é
 -------
@@ -10,32 +55,30 @@ Requisitos
 ----------
 - Windows 10 ou 11 (64 bits)
 - OBS Studio 28 ou superior, 64 bits
-- O OBS WebSocket habilitado (o instalador ativa automaticamente)
+- OBS WebSocket habilitado (o instalador ativa automaticamente)
 
 O que é instalado
 -----------------
 - Plugin nativo "CastDeck" na pasta de plugins do OBS
 - Servidor do CastDeck (roda sem abrir janela, em segundo plano)
 - Dock do CastDeck no OBS
-- Atalho "OBS Studio (CastDeck)" na área de trabalho
+- Atalhos "OBS Studio (CastDeck)" (Área de Trabalho e Menu Iniciar)
 
 Como usar
 ---------
 1. Abra o OBS pelo atalho "OBS Studio (CastDeck)".
-   Ele já abre com acesso a câmera e microfone no painel.
 2. O painel "CastDeck" aparece no OBS (menu Exibir > Docks).
 3. Use o painel normalmente: palco, convidados, cenas e PGM.
 
 Observações
 -----------
-- O CastDeck NÃO abre uma janela separada: ele roda apenas dentro do OBS.
-- Seus estúdios e dados ficam em uma pasta própria do plugin
+- O CastDeck NÃO abre janela separada: roda apenas dentro do OBS.
+- Os dados ficam em uma pasta própria do plugin
   (%APPDATA%\CastCall\CastDeckData) e NÃO alteram o app CastDeck instalado.
 - Se o painel não aparecer, feche e reabra o OBS.
 
 Licença
 -------
 CastDeck é software livre licenciado sob a GNU Affero General Public License
-v3.0 (AGPL-3.0-only). O texto completo está incluído neste instalador e na
-pasta de instalação. Componentes de terceiros mantêm suas próprias licenças
-(veja a pasta "licenses").
+v3.0 (AGPL-3.0-only). O texto completo está neste instalador e na pasta de
+instalação. Componentes de terceiros mantêm suas próprias licenças.
