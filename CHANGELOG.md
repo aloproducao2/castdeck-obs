@@ -4,6 +4,20 @@ All notable changes to **CastDeck for OBS** are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.43] — 2026-12-04
+
+### Changed
+- Bundled CastDeck updated to **2.1.2**: simultaneous horizontal and vertical
+  output, caption/translation fixes, screen sharing in the Sources panel and
+  recognizer stability.
+- The updater now verifies the GitHub asset **SHA-256** before launching the
+  installer and retries the download once.
+- A `.sha256` checksum is published next to the installer in every release.
+
+### Fixed
+- An incomplete download could reach the installer and fail with
+  "The setup files are corrupted"; size and SHA-256 are now validated.
+
 ## [0.2.42] — 2026-12-03
 
 ### Added
