@@ -1,3 +1,9 @@
+## 0.2.44
+
+- Atualizado com o CastDeck 2.1.27.
+- Correção de áudio no vertical + horizontal simultâneos (destino de áudio independente).
+- Inclui as correções de legenda, WhatsApp e mídia da versão 2.1.27.
+
 # Changelog
 
 All notable changes to **CastDeck for OBS** are documented here.

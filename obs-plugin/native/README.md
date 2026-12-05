@@ -1,27 +1,23 @@
-# Native OBS plugin (castcall-output.dll)
+# CastCall — plugin nativo OBS (em construção)
 
-Native `libobs` plugin used by CastDeck for OBS.
+Este diretório contém o início do **plugin nativo (libobs)** para o retorno do PGM do OBS
+aos convidados, com áudio do programa e mix-minus.
 
-## What it does
+## Estado atual
 
-- `castcall-output.c` registers the OBS output `castcall_output`.
-- On `obs_module_load`:
-  - starts the CastDeck server through `castdeck-obs.cmd`
-    (`cmd.exe /c`) in headless mode;
-  - creates a Windows **Job Object** with
-    `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` and assigns the launcher to it, so the
-    server and its children stop when OBS exits (even on crash);
-  - registers the legacy UDP output, which only auto-starts when
-    `CASTCALL_AUTOSTART=1`.
-- On `obs_module_unload`:
-  - removes the tick callback;
-  - safely stops the legacy output if active
-    (`obs_output_stop` → wait → `obs_output_force_stop` → `obs_output_release`);
-  - terminates remaining helper processes and closes the job.
+- `castcall-output.c` registra o output OBS `castcall_output`.
+- Em `start`, configura áudio FLOAT/48000/stereo e abre um socket UDP local.
+- `raw_audio` envia o PGM em f32le para **127.0.0.1:4391**; `raw_video` não é usado.
+- O vídeo do PGM sai pela **câmera virtual do OBS**; o servidor CastCall captura a câmera
+  via dshow e junta com o áudio UDP para publicar no MediaMTX.
+- `obs.lib` foi gerado a partir de `obs.dll` (OBS 32.2.1) via `obs.def` + `lib.exe`.
+- `build.cmd` compila o `.dll` com o MSVC BuildTools (usa `vcvars64.bat`) e liga `ws2_32.lib`.
+- `castcall-output.dll` está compilado (0.2.8).
 
-The legacy output sends program audio as interleaved `f32le` to
-`127.0.0.1:4391`. It is kept for compatibility and is **not** used by the
-CastDeck dock integration.
+### Pendente
+
+- **Mix-minus por convidado** (retorno = PGM menos a própria voz).
+- Instalar/validar em máquina limpa e testar desinstalação/atualização.
 
 ## Build
 
@@ -30,19 +26,20 @@ cd obs-plugin\native
 build.cmd
 ```
 
-Requirements:
+Requisitos: Visual Studio 2022 BuildTools (C++), Windows SDK 10.0.26100, e o
+cabeçalho `libobs` em `obs-studio/libobs` (clonado com sparse-checkout do OBS 32.2.1).
 
-- Visual Studio 2022 Build Tools (C++)
-- Windows SDK 10.0.26100
-- `libobs` headers from OBS 32.2.1 (`obs-studio/libobs`, sparse checkout)
-
-`obs.lib` is generated from `obs.dll` (OBS 32.2.1) with `obs.def` + `lib.exe`.
-`build.cmd` compiles the `.dll` with MSVC and links `ws2_32.lib`.
-
-## Install (requires elevation)
+## Instalar (requer elevação)
 
 ```powershell
 Copy-Item castcall-output.dll "C:\Program Files\obs-studio\obs-plugins\64bit\" -Force
 ```
 
-The installer does this automatically.
+## Próximos passos
+
+1. Publicar o retorno (vídeo+áudio) do `raw_video`/`raw_audio` para o MediaMTX local
+   (ou WebRTC), para o convidado ver o PGM.
+2. Receber o áudio de cada convidado como fonte separada no OBS e fazer **mix-minus**
+   (retorno = programa menos a própria voz).
+3. Colocar os convidados como fontes nativas (ou manter Browser Source + retorno nativo).
+4. Empacotar `.dll` + dados + servidor no instalador.

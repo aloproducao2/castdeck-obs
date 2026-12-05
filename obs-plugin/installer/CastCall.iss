@@ -1,7 +1,7 @@
 ; CastDeck para OBS - instalador (Inno Setup 6)
 ; Gera: dist/CastDeck-for-OBS-Setup-<versao>.exe
 #define MyAppName "CastDeck para OBS"
-#define MyAppVersion "0.2.40"
+#define MyAppVersion "0.2.44"
 #define MyAppPublisher "flue.live"
 #define MyAppURL "https://flue.live"
 
@@ -103,6 +103,11 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
+  if CurStep = ssPostInstall then
+  begin
+    // Versao instalada: lida pelo atualizador semiautomatico (/api/obs/update).
+    SaveStringToFile(ExpandConstant('{app}\version.txt'), '{#MyAppVersion}', False);
+  end;
   if (CurStep = ssPostInstall) and not WizardSilent then
   begin
     MsgBox('CastDeck para OBS instalado com sucesso.' + #13#10#13#10 +
