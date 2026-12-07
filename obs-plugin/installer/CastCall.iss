@@ -1,7 +1,7 @@
 ; CastDeck para OBS - instalador (Inno Setup 6)
 ; Gera: dist/CastDeck-for-OBS-Setup-<versao>.exe
 #define MyAppName "CastDeck para OBS"
-#define MyAppVersion "0.2.44"
+#define MyAppVersion "0.2.45"
 #define MyAppPublisher "flue.live"
 #define MyAppURL "https://flue.live"
 

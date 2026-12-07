@@ -1,3 +1,9 @@
+## 0.2.45
+
+- Atualizado com o CastDeck 2.1.29.
+- Botão OBS restrito ao dock do plugin.
+- Correção do vertical em AMD/AMF; servidor embarcado 2.1.29.
+
 ## 0.2.44
 
 - Atualizado com o CastDeck 2.1.27.

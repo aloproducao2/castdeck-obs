@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.44.exe"><b>⬇ Download the installer</b></a>
+  <a href="https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.45.exe"><b>⬇ Download the installer</b></a>
   ·
   <a href="https://github.com/aloproducao2/castdeck-obs/releases/latest">GitHub Releases</a>
   ·
@@ -72,7 +72,7 @@ stage, the guests and the scene tools without switching windows.
 ## Installation
 
 1. Download the installer:
-   **[CastDeck-for-OBS-Setup-0.2.44.exe](https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.44.exe)**
+   **[CastDeck-for-OBS-Setup-0.2.45.exe](https://cast.flue.live/downloads/plugins/obs/CastDeck-for-OBS-Setup-0.2.45.exe)**
    (or grab it from [Releases](https://github.com/aloproducao2/castdeck-obs/releases/latest)).
 2. Run it and accept the UAC prompt.
 3. Open OBS through the **OBS Studio (CastDeck)** shortcut
@@ -98,10 +98,10 @@ The installer also patches existing OBS shortcuts to include
 Each release publishes a `.sha256` file next to the installer. On Windows:
 
 ```powershell
-Get-FileHash .\CastDeck-for-OBS-Setup-0.2.44.exe -Algorithm SHA256
+Get-FileHash .\CastDeck-for-OBS-Setup-0.2.45.exe -Algorithm SHA256
 ```
 
-For 0.2.44 the expected value is:
+For 0.2.45 the expected value is:
 
 ```text
 1f42ebe7ba502e0387e3c60e3034eebd6e7c209a2853d33b5db0b89c90f640cd
